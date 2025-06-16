@@ -20,6 +20,10 @@ export const TOKEN_LIST = [
   { name: "USDT", isNative: false, address: "0x66e428c3f67a68878562e79A0234c1F83c208770", decimal: 6 },
 ]
 
+export const CHAIN_LIST = [
+  "ETHERIUM", "BASE", "BNB"
+]
+
 // export const TOKEN_LIST = [
 //   { name: "CRO", isNative: true, address: "", decimal: 18 },
 //   { name: "WCRO", isNative: false, address: "0x7b79995e5f793A07Bc00c21412e50Ecae098E7f9", decimal: 18 },

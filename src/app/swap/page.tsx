@@ -4,18 +4,17 @@ import SwapSide from "@/components/swap/SwapSide"
 import { ArrowUpDown, Wallet2 } from "lucide-react"
 import ActionButton from "@/components/ActionButton"
 import { useCallback, useEffect, useState } from "react"
-import { TOKEN_LIST } from "@/config"
+import { CHAIN_LIST } from "@/config"
 import { useAccount, useConfig } from "wagmi"
 import Image from "next/image"
 import { toast } from "react-toastify"
-import { swapTokens, getQuote, getVolumes } from "@/utils/actions"
 import { Address } from "viem"
 import { useRouter } from "next/navigation"
 import { useAppContext } from "@/context/AppContext"
 
 export default function Page() {
-  const [baseToken, setBaseToken] = useState(3);
-  const [quoteToken, setQuoteToken] = useState(2);
+  const [baseChain, setBaseChain] = useState(0);
+  const [quoteChain, setQuoteChain] = useState(1);
   const [baseAmount, setBaseAmount] = useState(0);
   const [quoteAmount, setQuoteAmount] = useState(0);
   const [isSwapping, setIsSwapping] = useState(false);
@@ -24,9 +23,21 @@ export default function Page() {
   const config = useConfig();
   const { setIsQuateLoading, swapChange } = useAppContext();
 
+  const handleBaseChainChange = (newChain: number) => {
+    setBaseChain(newChain);
+    // If the new base chain is the same as quote chain, change quote chain to a different one
+    if (newChain === quoteChain) {
+      const availableChains = CHAIN_LIST.filter((_, index) => index !== newChain);
+      if (availableChains.length > 0) {
+        const newQuoteChainIndex = CHAIN_LIST.indexOf(availableChains[0]);
+        setQuoteChain(newQuoteChainIndex);
+      }
+    }
+  };
+
   const changeQuote = async () => {
-    const res = await getQuote(config, baseToken, baseAmount, quoteToken);
-    if (res != undefined) setQuoteAmount(res);
+    // Here you would implement chain-specific quote logic
+    setQuoteAmount(baseAmount); // Placeholder
   }
 
   useEffect(() => {
@@ -38,27 +49,28 @@ export default function Page() {
         setIsQuateLoading(false);
       }, 1000)
     }
-    if (baseToken == quoteToken) return;
+    if (baseChain === quoteChain) return;
     load();
-  }, [config, baseToken, quoteToken, baseAmount]);
+  }, [config, baseChain, quoteChain, baseAmount]);
 
-  const exchangeToken = () => {
-    const base = baseToken;
-    const quote = quoteToken;
-    setBaseToken(quote);
-    setQuoteToken(base);
+  const exchangeChain = () => {
+    const base = baseChain;
+    const quote = quoteChain;
+    setBaseChain(quote);
+    setQuoteChain(base);
   }
 
   const swap = useCallback(async () => {
-    if (baseToken == quoteToken) return;
+    if (baseChain === quoteChain) return;
     setIsSwapping(true);
-    const res: boolean = await swapTokens(config, baseToken, quoteToken, baseAmount, address)
-    if (res) {
+    // Here you would implement chain-specific swap logic
+    setTimeout(() => {
       swapChange();
       toast.success("Transaction successfully finished");
-    }
-    setIsSwapping(false);
-  }, [baseToken, quoteToken, baseAmount, address])
+      setIsSwapping(false);
+    }, 2000);
+  }, [baseChain, quoteChain, baseAmount, address])
+
   return (
     <div className="flex justify-center items-center w-full h-[100vh] text-orange-400">
       <div className={`bg-gray-50/70 fixed w-full h-full z-50 ${isSwapping ? "block" : "hidden"}`}>
@@ -68,24 +80,19 @@ export default function Page() {
           </div>
         </div>
       </div>
-      <div className="relative w-[450px] bg-green-950/80 px-5 pt-10 pb-4 mx-4 shadow-3xl shadow-green-600/70 rounded-3xl backdrop-blur-sm">
-        <div className="flex justify-between gap-2 px-8">
+      <div className="relative w-[450px] px-5 pt-10 pb-4 mx-4 rounded-3xl backdrop-blur-sm"
+      style={{background: "radial-gradient(62.63% 73.15% at 5.71% 3.02%, rgba(34, 147, 79, 0.198) 0%, rgba(30, 30, 30, 1) 100%)"}}>
+        <div className="flex justify-center gap-2 px-8">
           <div className="rounded flex justify-center items-center text-3xl font-bold hover:cursor-pointer text-green-200">
-            SWAP
-          </div>
-          <div onClick={() => { router.push("/competition") }} className="text-2xl text-gray-400 hover:text-blue-400 hover:cursor-pointer hover:scale-125 hover:bottom-4 bottom-0 transition-all duration-100">
-            BATTLE
-          </div>
-          <div className="text-2xl text-gray-400 hover:text-blue-400 hover:cursor-pointer hover:scale-125 hover:bottom-4 bottom-0 transition-all duration-100">
-            STAKING
+            Chain Bridge
           </div>
         </div>
         <div className="mt-[10px] flex flex-col relative">
-          <SwapSide setCoin={setBaseToken} coin={baseToken} opCoin={quoteToken} amount={baseAmount} setAmount={setBaseAmount} />
-          <div onClick={exchangeToken} className="w-14 h-14 hover:cursor-pointer grid place-content-center rounded-full bg-green-600/20 backdrop-blur-sm shadow-3s absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+          <SwapSide setChain={handleBaseChainChange} chain={baseChain} opChain={quoteChain} amount={baseAmount} setAmount={setBaseAmount} isFirst={true} />
+          <div onClick={exchangeChain} className="w-14 h-14 hover:cursor-pointer grid place-content-center rounded-full bg-green-600/20 backdrop-blur-sm shadow-3s absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
             <Image src="/swap.png" fill alt="" />
           </div>
-          <SwapSide className="mt-5" disabled setCoin={setQuoteToken} coin={quoteToken} opCoin={baseToken} amount={quoteAmount} setAmount={setQuoteAmount} />
+          <SwapSide className="mt-5" disabled setChain={setQuoteChain} chain={quoteChain} opChain={baseChain} amount={quoteAmount} setAmount={setQuoteAmount} />
         </div>
         <div className="mt-4" >
           <ActionButton swap={swap} />

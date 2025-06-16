@@ -1,47 +1,40 @@
 // SwapSide.tsx
 'use client';
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import TokenSelect from "./TokenSelect";
-import { TOKEN_LIST } from "@/config";
-import { useAccount, useBalance, useChainId, useConfig } from "wagmi";
+import { CHAIN_LIST } from "@/config";
+import { useAccount, useChainId, useConfig } from "wagmi";
 import { Address } from "viem";
-import { getNativeBalance, getTokenBalance } from "@/utils/actions";
 import { useAppContext } from "@/context/AppContext";
 import InputSkeleton from "./InputSkeleton";
 
 interface SwapSideProps {
   className?: string;
   disabled?: boolean;
-  coin?: number;
-  opCoin?:number;
+  chain?: number;
+  opChain?: number;
   amount?: number;
-  setCoin?: (value: any) => void;
+  setChain?: (value: any) => void;
   setAmount?: (value: any) => void;
+  isFirst?: boolean;
 }
 
-export default function SwapSide({ className = "", disabled = false, coin = 0, opCoin, setCoin, amount, setAmount = () => { } }: SwapSideProps) {
+export default function SwapSide({ className = "", disabled = false, chain = 0, opChain, setChain, amount, setAmount = () => { }, isFirst = false }: SwapSideProps) {
   const config = useConfig();
   const { address } = useAccount();
   const chainId = useChainId();
-  const { isNative } = TOKEN_LIST[coin];
   const [balance, setBalance] = useState(0);
   const { isQuoteLoading, isAbleSwap, setIsAbleSwap } = useAppContext();
   const [isWarning, setIsWarning] = useState(false);
   const {isSwapped} = useAppContext();
 
-  const getBalance = async () => {
-    if (isNative) {
-      const balance = await getNativeBalance(config, address as Address, chainId);
-      setBalance(balance)
-    } else {
-      const balance = await getTokenBalance(config, address as Address, chainId, coin);
-      setBalance(balance);
-    }
-  }
   useEffect(() => {
-    if(!isSwapped) getBalance();
-  }, [coin, address, config, chainId, isSwapped])
+    if(!isSwapped) {
+      // Here you would implement chain-specific balance fetching logic
+      setBalance(0); // Placeholder
+    }
+  }, [chain, address, config, chainId, isSwapped])
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -60,7 +53,7 @@ export default function SwapSide({ className = "", disabled = false, coin = 0, o
   }
 
   return (
-    <div className={`bg-green-700/70 px-4 py-9 relative rounded-2xl ${className}`}>
+    <div className={`bg-[#282f2bb3] px-4 py-9 relative rounded-2xl ${className}`}>
       <div className="absolute right-4 top-4 z-20">
         <div className="flex items-center gap-2">
           Balance: <span>{balance}</span>
@@ -75,7 +68,7 @@ export default function SwapSide({ className = "", disabled = false, coin = 0, o
         </div>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <TokenSelect coin={coin} opCoin={opCoin} setCoin={setCoin} />
+        <TokenSelect chain={chain} opChain={opChain} setChain={setChain} isFirst={isFirst} />
         <div className="flex items-center w-2/3">
           {disabled && isQuoteLoading ? <InputSkeleton /> :
             <input

@@ -2,13 +2,12 @@
 
 import { useState, useRef, useEffect, MouseEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { TOKEN_LIST } from '@/config';
-import TokenItem from '@/components/swap/TokenItem';
+import { CHAIN_LIST } from '@/config';
 
 export default function TokenSelect(props: any) {
-  const { coin, opCoin, setCoin, } = props
+  const { chain, opChain, setChain, isFirst } = props
   const [showMenu, setShowMenu] = useState(false);
-  const newRef = useRef<HTMLDivElement>(null); // Typing the ref correctly
+  const newRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent | Event) => {
@@ -21,7 +20,7 @@ export default function TokenSelect(props: any) {
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
     };
-  }, []); // Ensure the effect has an empty dependency array to prevent it from running on every render
+  }, []);
 
   const toggleSelect = () => {
     setShowMenu((prev) => !prev);
@@ -31,22 +30,43 @@ export default function TokenSelect(props: any) {
     setShowMenu(false)
   }
 
+  const clickHandler = (index: number) => {
+    if(setChain) setChain(index);
+    closeMenu();
+  }
+
+  // Filter chains based on whether this is the first or second select
+  const availableChains = isFirst 
+    ? CHAIN_LIST 
+    : CHAIN_LIST.filter((_, index) => index !== opChain);
+
   return (
-    <div className="relative min-w-[110px] h-12" ref={newRef}>
+    <div className="relative w-full h-12" ref={newRef}>
       <button
-        className="flex justify-between h-full items-center gap-2 rounded-xl bg-green-700 py-1 px-3 hover:shadow-button hover:shadow-blue-400"
+        className="flex w-full h-full bg-[#1e1e1e] text-white/50 border-[#4a4a4a] border-[1px] rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-[#62e0ef]"
         onClick={toggleSelect}
+        style={{alignItems: "center"}}
       >
-        <div>
-          {coin == null ? "Select Token" : <TokenItem token={TOKEN_LIST[coin]} />}
+        <div className="text-lg">
+          {chain == null ? "Select Chain" : CHAIN_LIST[chain]}
         </div>
-        <ChevronDown className="mt-1 text-blue-200" size={15} />
+        <ChevronDown className="ml-auto mt-1 text-blue-200" size={20} />
       </button>
       {showMenu && (
-        <div className="absolute min-w-[110px] top-[110%] left-0 max-h-[200px] bg-primary-gray-200/50 shadow shadow-blue-400 backdrop-blur rounded p-1 z-50 overflow-auto">
-          {TOKEN_LIST.map((item, index) => {
-            if (index == opCoin) return <></>
-            return <TokenItem key={index} token={item} setCoin={setCoin} closeMenu={closeMenu} />
+        <div className="absolute w-full top-[110%] left-0 max-h-[300px] bg-primary-gray-200/50 shadow shadow-blue-400 backdrop-blur rounded-lg p-2 z-50 overflow-auto">
+          {availableChains.map((item, index) => {
+            const originalIndex = CHAIN_LIST.indexOf(item);
+            return (
+              <div 
+                key={originalIndex} 
+                className="flex w-full gap-3 items-center p-3 rounded-lg hover:cursor-pointer text-blue-200 hover:bg-primary-gray-300 text-lg"
+                onClick={() => clickHandler(originalIndex)}
+              >
+                <div className="">
+                  {item}
+                </div>
+              </div>
+            );
           })}
         </div>
       )}

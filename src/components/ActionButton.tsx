@@ -49,10 +49,7 @@ export default function ConnectWalletButton({ swap } : any) {
               if (!connected) {
                 return (
                   <button onClick={openConnectModal} type="button"
-                    className='flex justify-center items-center gap-4 w-full py-3 bg-green-600 text-xl rounded-xl hover:shadow-button text-blue-200 hover:shadow-blue-400 hover:text-blue-400'>
-                    <div className='relative w-12 h-12'>
-                      <Image src="/wallet.png" fill alt="" />
-                    </div>
+                    className='rounded-full border-[0.75px] border-[#4cc054] text-[#000000] font-semibold bg-primary-200 shadow-btn-inner text-primary-100 tracking-[0.32px] py-2 px-2 sm:px-4 w-full group relative bg-[#4cc054]'>
                     Connect wallet
                   </button>
                 );
@@ -62,10 +59,10 @@ export default function ConnectWalletButton({ swap } : any) {
                 return (
                   <button onClick={switchChainHandle} type="button"
                     className='flex justify-center items-center gap-4 w-full py-3 bg-green-600 text-xl rounded-xl hover:shadow-button hover:shadow-blue-400 hover:text-blue-400 text-orange-600 uppercase tracking-widest'>
-                    <div className='relative w-12 h-12'>
+                    {/* <div className='relative w-12 h-12'>
                       <Image src="/switch.png" fill alt="" />
-                    </div>
-                    Switch wallet
+                    </div> */}
+                    Confrim
                   </button>
                 )
               }
