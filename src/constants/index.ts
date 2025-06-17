@@ -20,9 +20,9 @@ export const Ether_Router_Test_V2 = "0xeE567Fe1712Faf6149d80dA1E6934E354124CfE3"
 export const BNB_Router_Test_V2 = "0x10ED43C718714eb63d5aA57B78B54704E256024E"
 export const BASE_Router_Test_V2 = ""
 
-export const ETH_RPC_ENDPOINT = String(retrieveEnvVariable('ETH_RPC_ENDPOINT'));
-export const BSC_RPC_ENDPOINT = String(retrieveEnvVariable('BSC_RPC_ENDPOINT'));
-export const BASE_RPC_ENDPOINT = String(retrieveEnvVariable('BASE_RPC_ENDPOINT'));
+export const ETH_RPC_ENDPOINT = process.env.NEXT_PUBLIC_ETH_RPC_ENDPOINT || "" ;
+export const BSC_RPC_ENDPOINT = process.env.NEXT_PUBLIC_BSC_RPC_ENDPOINT || "" ;
+export const BASE_RPC_ENDPOINT = process.env.NEXT_PUBLIC_BASE_RPC_ENDPOINT || "" ;
 
 
 export const routers: Record<ChainId, string> = {
@@ -38,5 +38,7 @@ export const routers: Record<ChainId, string> = {
   }
 
 
-export const TokenAddress = "0xd9c3fb58258beb3193de98361532f84b542fc891";
-export const BNB_BRIDGE_CONTRACT = "0x5c29b06630cf8fd83924aa5b934f0db37f9209d5";
+export const TokenAddress = "0x3337289acfd41c3fdd39626736958374c71e50f9";
+export const USDCAddress = "0xdaccc914417609f08594eeedc2f5fcf1207c1240";
+export const BNB_BRIDGE_CONTRACT = "0xd29574629938e8adde63a21fd6bc7f9b6ff043c4";
+export const BNB_ChainId = 97;

@@ -1,22 +1,26 @@
 'use client'
 
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { useSwitchChain, useChainId, } from 'wagmi';
+import { useSwitchChain, useChainId, useConfig } from 'wagmi';
 import { base, cronos, cronosTestnet, mainnet } from 'viem/chains';
 import Image from 'next/image';
 import { approveAndBridge } from '@/utils/actions';
 import { useWalletClient } from 'wagmi';
-import { BNB_BRIDGE_CONTRACT, TokenAddress } from '@/constants';
+import { BNB_BRIDGE_CONTRACT, BNB_ChainId, TokenAddress } from '@/constants';
+import { parseUnits } from 'viem';
 
 export default function ConnectWalletButton({ swap } : any) {
   const { chains, switchChain, error } = useSwitchChain();
   const chainId = useChainId();
   const { data: walletClient } = useWalletClient();
   const amount = 100
+  const TokenAmount = parseUnits("100", 18);
+  const config = useConfig();
 
   const switchChainHandle = async () => {
+    console.log("🚀 ~ switchChainHandle ~ walletClient:", walletClient)
     if (!walletClient) return;
-    // await approveAndBridge(TokenAddress, amount, BNB_BRIDGE_CONTRACT)
+    await approveAndBridge(TokenAddress, TokenAmount, "0x00E06bb01a9f11E898e8a981BF4f1Fc898082cf4", BNB_ChainId)
   }
 
   return (

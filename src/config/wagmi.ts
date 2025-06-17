@@ -7,6 +7,7 @@ import {
   sepolia,
   cronos,
   bsc,
+  bscTestnet
 } from 'wagmi/chains';
 
 // Get project ID from environment variable or use a default one
@@ -22,7 +23,7 @@ export const config = getDefaultConfig({
     base,
     bsc,
     cronos,
-    ...(process.env.NEXT_PUBLIC_ENABLE_TESTNETS === 'true' ? [sepolia] : []),
-  ],
+    bscTestnet
+    ],
   ssr: true,
 });

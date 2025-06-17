@@ -1,6 +1,6 @@
 import { readContract, writeContract } from '@wagmi/core';
 import { config } from '../config/wagmi';
-import { Address } from 'viem';
+import { Address, WalletClient } from 'viem';
 import { Abis, get_bridge_abi, get_erc20_abi, get_token_abi } from '@/utils';
 import { CONTRACT_ADDRESS, TOKEN_LIST, WCRO, VVS2Router, fee, } from '../config';
 import { CONTRACT_ABI, VVS2_ABI } from '@/utils';
@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 import { Config } from "wagmi"
 import { ContractAbi } from 'web3';
 import { ChainId } from '@/type';
-import { BNB_BRIDGE_CONTRACT, routers, RPCs, TokenAddress } from '@/constants';
+import { BASE_ROUTER_V2, BASE_RPC_ENDPOINT, BNB_BRIDGE_CONTRACT, BNB_ROUTER_V2, BSC_RPC_ENDPOINT, ETH_RPC_ENDPOINT, ETHER_ROUTER_V2, routers, RPCs, TokenAddress, USDCAddress } from '@/constants';
 import { ethers } from 'ethers'
 
 export interface IVolume {
@@ -90,14 +90,14 @@ export const convertBignitTofloat = (value: any, decimal: number) => {
   return parseFloat((Number(value) / Math.pow(10, decimal)).toFixed(3))
 }
 
-export const approve = async (config: Config, tokenId: number, amount: any, spenderAddress: Address = CONTRACT_ADDRESS) => {
+export const approve = async (config: Config, tokenId: number, amount: any, sender: Address = CONTRACT_ADDRESS) => {
   const token = TOKEN_LIST[tokenId];
   const tokenAddress = token.address;
   const abi = Abis[token.name]
   const appr = await writeContract(config, {
     abi,
     functionName: "approve",
-    address: tokenAddress as Address, args: [spenderAddress, amount]
+    address: tokenAddress as Address, args: [sender, amount]
   }).then(async (hash) => {
     console.log("Approve Tx:", hash);
     toast.warning('Please wait');
@@ -368,56 +368,105 @@ export const convertBignitToString = (num: BigInt) => {
 }
 
 
-export function getRouterAddress(chainId: ChainId) {
-  return routers[chainId];
+
+export function getRpc(chainId: Number) {
+
+  if (chainId == 97) {
+    return BSC_RPC_ENDPOINT
+  } else if (chainId == 11155111) {
+    return ETH_RPC_ENDPOINT
+  } else if (chainId == 84532) {
+    return BASE_RPC_ENDPOINT
+  }
 }
+export function getRouterAddress(chainId: Number) {
 
-export function getRpc(chainId: ChainId) {
-  return RPCs[chainId];
-}
-
-export const approveForBridge = async(address: string, amount: number, chianId: number, tokenAddress: string) => {
-  const routerAbi = get_token_abi();
-  const bridgeRouterAbi = get_bridge_abi();  
-  const routerAddress = getRouterAddress(chianId);
-  const rpc = getRpc(chianId);
-  const provider = new ethers.JsonRpcProvider(rpc);
-  const block = await provider.getBlock("latest");
-  const currentTimestamp = block?.timestamp || 9999999999999;
-  const erc20Abi = get_erc20_abi();
-
-  try {
-    const bridgeContract = new ethers.Contract(routerAddress, bridgeRouterAbi, provider);
-    const tokenContract = new ethers.Contract(tokenAddress, routerAbi);
-
-    const approval = await tokenContract.approve(routerAddress, amount);
-    console.log("🚀 ~ approveForBridge ~ approval:", approval)
-
-    const bridge = await bridgeContract.bridge()
-    // const approval_usdt = await tokenContract.approve(routerAddress, usdtAmount);
-    //add bridge event
-
-
-  } catch (error) {
-    console.log("approve error ==> ", error)
+  if (chainId == 97) {
+    return BNB_ROUTER_V2
+  } else if (chainId == 11155111) {
+    return ETHER_ROUTER_V2
+  } else if (chainId == 84532) {
+    return BASE_ROUTER_V2
   }
 }
 
-export const approveAndBridge = async (tokenAddress: string, amount: any, spenderAddress: Address = CONTRACT_ADDRESS, chainId: number) => {
-  
+
+export const approveAndBridge = async (tokenAddress: string, amount: any, receiver: Address, chainId: number) => {
+
   try {
-    console.log("approve and bridge start")
-    const rpc = getRpc(chainId);
-    const provider = new ethers.JsonRpcProvider(rpc);
-    const routerAddress = getRouterAddress(chainId);
-    const bridgeRouterAbi = get_bridge_abi();  
-    const bridgeContract = new ethers.Contract(routerAddress, bridgeRouterAbi, provider);
-    const abi = get_erc20_abi()
-    const appr = await writeContract(config, {
-      abi,
+    console.log("tokenAddress ==> ", tokenAddress)
+    console.log("reciever ==> ", receiver)
+    console.log("amount ==> ", amount)
+    console.log("chianId ==> ", chainId)
+
+    await writeContract(config, {
+      abi: [{
+        "constant": false,
+        "inputs": [
+          {
+            "name": "_spender",
+            "type": "address"
+          },
+          {
+            "name": "_value",
+            "type": "uint256"
+          }
+        ],
+        "name": "approve",
+        "outputs": [
+          {
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "payable": false,
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }],
       functionName: "approve",
-      address: tokenAddress as Address, 
-      args: [spenderAddress, amount]
+      address: tokenAddress as Address,
+      args: [BNB_BRIDGE_CONTRACT, amount]
+    }).then(async (hash) => {
+      console.log("Approve Tx:", hash);
+      toast.warning('Please wait');
+      await waitForTransactionReceipt(config, {
+        hash,
+      });
+
+      return true
+    }).catch((reason) => {
+      console.log("Approve failed:", reason);
+      toast.error("Transaction failed");
+      return false
+    });
+
+    await writeContract(config, {
+      abi: [{
+        "constant": false,
+        "inputs": [
+          {
+            "name": "_spender",
+            "type": "address"
+          },
+          {
+            "name": "_value",
+            "type": "uint256"
+          }
+        ],
+        "name": "approve",
+        "outputs": [
+          {
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "payable": false,
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }],
+      functionName: "approve",
+      address: USDCAddress as Address,
+      args: [BNB_BRIDGE_CONTRACT, amount]
     }).then(async (hash) => {
       console.log("Approve Tx:", hash);
       toast.warning('Please wait');
@@ -430,10 +479,56 @@ export const approveAndBridge = async (tokenAddress: string, amount: any, spende
       toast.error("Transaction failed");
       return false
     });
-    const bridge = await bridgeContract.bridge(TokenAddress, BNB_BRIDGE_CONTRACT, 100, 97)
-    console.log("🚀 ~ approveAndBridge ~ bridge:", bridge)
-    
+
+
+    const bridgeResult = await writeContract(config, {
+      abi: [{
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "tokenAddress",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "destinationAddress",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "destinationChainId",
+            "type": "uint256"
+          }
+        ],
+        "name": "bridge",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }],
+      functionName: "bridge",
+      address: BNB_BRIDGE_CONTRACT as Address,
+      args: [tokenAddress as Address, receiver, amount, BigInt(97)]
+    }).then(async (hash) => {
+      console.log("Bridge Tx:", hash);
+      toast.warning('Please wait');
+      await waitForTransactionReceipt(config, {
+        hash,
+      });
+      return true
+    }).catch((reason) => {
+      console.log("Bridge failed:", reason);
+      toast.error("Transaction failed");
+      return false
+    });
+
+    console.log("bridgeResult ==> ", bridgeResult)
+
   } catch (err) {
-    console.log("approve and bridge error ==> ", err)
+    console.log("Approve and bridge error ==> ", err)
   }
 }
