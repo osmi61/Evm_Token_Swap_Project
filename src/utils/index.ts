@@ -5,6 +5,10 @@ import WCRO from '@/abis/WCRO.json';
 import Contract from '@/abis/Contract.json';
 import VVS2_Router_Abi from '@/abis/VVS2_Router.json';
 import FACTORY from '@/abis/Factory.json';
+import ERC20 from '@/abis/erc20.json';
+import TokenAbi from '@/abis/tokenAbi.json';
+import BridgeContract from '@/abis/bridgeContract.json';
+import { ContractAbi } from 'web3';
 
 export const Abis: {[key: string]: any} = { ARY, USDC, USDT, WCRO };
 export const CONTRACT_ABI = Contract;
@@ -22,3 +26,15 @@ export const getAbi = (token: TokenConfig) => {
 
   return abi
 };
+
+export function get_erc20_abi(): ContractAbi {
+  return ERC20;
+}
+
+export function get_token_abi(): ContractAbi {
+  return TokenAbi;
+}
+
+export function get_bridge_abi(): ContractAbi {
+  return BridgeContract;
+}

@@ -51,7 +51,7 @@ export default function Page() {
     }
     if (baseChain === quoteChain) return;
     load();
-  }, [config, baseChain, quoteChain, baseAmount]);
+  }, [config, baseChain, quoteChain, baseAmount, changeQuote, setIsQuateLoading]);
 
   const exchangeChain = () => {
     const base = baseChain;
@@ -69,7 +69,7 @@ export default function Page() {
       toast.success("Transaction successfully finished");
       setIsSwapping(false);
     }, 2000);
-  }, [baseChain, quoteChain, baseAmount, address])
+  }, [baseChain, quoteChain, baseAmount, address, swapChange, setIsSwapping])
 
   return (
     <div className="flex justify-center items-center w-full h-[100vh] text-orange-400">

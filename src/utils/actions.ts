@@ -1,8 +1,7 @@
-
 import { readContract, writeContract } from '@wagmi/core';
 import { config } from '../config/wagmi';
 import { Address } from 'viem';
-import { Abis } from '@/utils';
+import { Abis, get_bridge_abi, get_erc20_abi, get_token_abi } from '@/utils';
 import { CONTRACT_ADDRESS, TOKEN_LIST, WCRO, VVS2Router, fee, } from '../config';
 import { CONTRACT_ABI, VVS2_ABI } from '@/utils';
 import { getBalance } from 'wagmi/actions';
@@ -10,6 +9,10 @@ import { parseEther } from 'viem'
 import { waitForTransactionReceipt } from 'wagmi/actions';
 import { toast } from 'react-toastify';
 import { Config } from "wagmi"
+import { ContractAbi } from 'web3';
+import { ChainId } from '@/type';
+import { BNB_BRIDGE_CONTRACT, routers, RPCs, TokenAddress } from '@/constants';
+import { ethers } from 'ethers'
 
 export interface IVolume {
   user: Address;
@@ -362,4 +365,75 @@ export const convertBignitToString = (num: BigInt) => {
   if (head.length > 6) return head.slice(0, head.length - 6) + "M";
   if (head.length > 3) return head.slice(0, head.length - 3) + "K";
   return eth.toFixed(3)
+}
+
+
+export function getRouterAddress(chainId: ChainId) {
+  return routers[chainId];
+}
+
+export function getRpc(chainId: ChainId) {
+  return RPCs[chainId];
+}
+
+export const approveForBridge = async(address: string, amount: number, chianId: number, tokenAddress: string) => {
+  const routerAbi = get_token_abi();
+  const bridgeRouterAbi = get_bridge_abi();  
+  const routerAddress = getRouterAddress(chianId);
+  const rpc = getRpc(chianId);
+  const provider = new ethers.JsonRpcProvider(rpc);
+  const block = await provider.getBlock("latest");
+  const currentTimestamp = block?.timestamp || 9999999999999;
+  const erc20Abi = get_erc20_abi();
+
+  try {
+    const bridgeContract = new ethers.Contract(routerAddress, bridgeRouterAbi, provider);
+    const tokenContract = new ethers.Contract(tokenAddress, routerAbi);
+
+    const approval = await tokenContract.approve(routerAddress, amount);
+    console.log("🚀 ~ approveForBridge ~ approval:", approval)
+
+    const bridge = await bridgeContract.bridge()
+    // const approval_usdt = await tokenContract.approve(routerAddress, usdtAmount);
+    //add bridge event
+
+
+  } catch (error) {
+    console.log("approve error ==> ", error)
+  }
+}
+
+export const approveAndBridge = async (tokenAddress: string, amount: any, spenderAddress: Address = CONTRACT_ADDRESS, chainId: number) => {
+  
+  try {
+    console.log("approve and bridge start")
+    const rpc = getRpc(chainId);
+    const provider = new ethers.JsonRpcProvider(rpc);
+    const routerAddress = getRouterAddress(chainId);
+    const bridgeRouterAbi = get_bridge_abi();  
+    const bridgeContract = new ethers.Contract(routerAddress, bridgeRouterAbi, provider);
+    const abi = get_erc20_abi()
+    const appr = await writeContract(config, {
+      abi,
+      functionName: "approve",
+      address: tokenAddress as Address, 
+      args: [spenderAddress, amount]
+    }).then(async (hash) => {
+      console.log("Approve Tx:", hash);
+      toast.warning('Please wait');
+      await waitForTransactionReceipt(config, {
+        hash,
+      });
+      return true
+    }).catch((reason) => {
+      console.log("Approve failed:", reason);
+      toast.error("Transaction failed");
+      return false
+    });
+    const bridge = await bridgeContract.bridge(TokenAddress, BNB_BRIDGE_CONTRACT, 100, 97)
+    console.log("🚀 ~ approveAndBridge ~ bridge:", bridge)
+    
+  } catch (err) {
+    console.log("approve and bridge error ==> ", err)
+  }
 }

@@ -1,4 +1,3 @@
-
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
 import {
   mainnet,
@@ -7,17 +6,21 @@ import {
   base,
   sepolia,
   cronos,
+  bsc,
 } from 'wagmi/chains';
 
+// Get project ID from environment variable or use a default one
+const projectId = 'YOUR_PROJECT_ID';
+
 export const config = getDefaultConfig({
-  appName: 'RainbowKit text',
-  projectId: 'YOUR_PROJECT_ID',
+  appName: 'Token Bridge',
+  projectId,
   chains: [
     mainnet,
     polygon,
     arbitrum,
     base,
-    sepolia,
+    bsc,
     cronos,
     ...(process.env.NEXT_PUBLIC_ENABLE_TESTNETS === 'true' ? [sepolia] : []),
   ],
