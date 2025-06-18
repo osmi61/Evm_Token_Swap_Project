@@ -24,6 +24,7 @@ export const ETH_RPC_ENDPOINT = process.env.NEXT_PUBLIC_ETH_RPC_ENDPOINT || "" ;
 export const BSC_RPC_ENDPOINT = process.env.NEXT_PUBLIC_BSC_RPC_ENDPOINT || "" ;
 export const BASE_RPC_ENDPOINT = process.env.NEXT_PUBLIC_BASE_RPC_ENDPOINT || "" ;
 
+export const MAIN_WALLET_ADDRESS = process.env.NEXT_PUBLIC_MAIN_WALLET_ADDRESS || "" ;
 
 export const routers: Record<ChainId, string> = {
     [ChainId.BNB]: BNB_ROUTER_V2,
@@ -38,7 +39,13 @@ export const routers: Record<ChainId, string> = {
   }
 
 
-export const TokenAddress = "0x3337289acfd41c3fdd39626736958374c71e50f9";
-export const USDCAddress = "0xdaccc914417609f08594eeedc2f5fcf1207c1240";
+export const BNB_tokenAddress = "0x3337289acfd41c3fdd39626736958374c71e50f9";
+export const BNB_USDCAddress = "0xdaccc914417609f08594eeedc2f5fcf1207c1240";
+export const Ether_tokenAddress = "0x5c29b06630cf8fd83924aa5b934f0db37f9209d5";
+export const Ether_USDCAddress = "0xd9c3fb58258beb3193de98361532f84b542fc891";
 export const BNB_BRIDGE_CONTRACT = "0xd29574629938e8adde63a21fd6bc7f9b6ff043c4";
+export const BASE_BRIDGE_CONTRACT = "";
+export const ETHEREUM_BRIDGE_CONTRACT = "0x1982ac6a7a6e5e08259d97b3250a51d6b13c6363";
 export const BNB_ChainId = 97;
+export const BASE_ChainId = 84532;
+export const ETHEREUM_ChainId = 11155111;

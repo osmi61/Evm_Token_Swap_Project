@@ -1,26 +1,37 @@
 'use client'
 
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { useSwitchChain, useChainId, useConfig } from 'wagmi';
-import { base, cronos, cronosTestnet, mainnet } from 'viem/chains';
+import { useChainId } from 'wagmi';
+import { cronos, cronosTestnet, mainnet } from 'viem/chains';
 import Image from 'next/image';
 import { approveAndBridge } from '@/utils/actions';
 import { useWalletClient } from 'wagmi';
-import { BNB_BRIDGE_CONTRACT, BNB_ChainId, TokenAddress } from '@/constants';
-import { parseUnits } from 'viem';
+import { BNB_ChainId, MAIN_WALLET_ADDRESS, BNB_tokenAddress, ETHEREUM_ChainId, BASE_ChainId } from '@/constants';
+import { Address, parseUnits } from 'viem';
 
-export default function ConnectWalletButton({ swap } : any) {
-  const { chains, switchChain, error } = useSwitchChain();
+export default function ConnectWalletButton({ swap, sender, reciever, amount } : { swap: any, sender: number, reciever: number, amount: number }) {
   const chainId = useChainId();
   const { data: walletClient } = useWalletClient();
-  const amount = 100
-  const TokenAmount = parseUnits("100", 18);
-  const config = useConfig();
+  let amounts = amount? amount.toString(): "100"
+  console.log("🚀 ~ ConnectWalletButton ~ amounts:", amounts)
+  const tokenAmount = parseUnits(amounts, 18);
 
   const switchChainHandle = async () => {
-    console.log("🚀 ~ switchChainHandle ~ walletClient:", walletClient)
     if (!walletClient) return;
-    await approveAndBridge(TokenAddress, TokenAmount, "0x00E06bb01a9f11E898e8a981BF4f1Fc898082cf4", BNB_ChainId)
+    let chainId = 0
+    let destinationChainId = 0
+
+    if ( sender == 0 ) chainId = ETHEREUM_ChainId  //ethereum sepolia
+    else if ( sender == 1 ) chainId = BASE_ChainId  //base sepolia
+    else if ( sender == 2 ) chainId = BNB_ChainId //bnb testnet
+
+    if ( reciever == 0 ) destinationChainId = ETHEREUM_ChainId  //ethereum sepolia
+    else if ( reciever == 1 ) destinationChainId = BASE_ChainId  //base sepolia
+    else if ( reciever == 2 ) destinationChainId = BNB_ChainId //bnb testnet
+
+    console.log("🚀 ~ switchChainHandle ~ chainId:", chainId)
+    console.log("🚀 ~ switchChainHandle ~ amounts:", amounts)
+    await approveAndBridge(BNB_tokenAddress, tokenAmount, "0x7De4F94dBd70B349bDd61e562c47b4f41f7396E1" as Address, chainId, destinationChainId)
   }
 
   return (
@@ -28,7 +39,6 @@ export default function ConnectWalletButton({ swap } : any) {
       {({
         account,
         chain,
-        openAccountModal,
         openChainModal,
         openConnectModal,
         authenticationStatus,

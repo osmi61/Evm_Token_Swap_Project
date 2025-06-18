@@ -1,7 +1,7 @@
 import { readContract, writeContract } from '@wagmi/core';
 import { config } from '../config/wagmi';
-import { Address, WalletClient } from 'viem';
-import { Abis, get_bridge_abi, get_erc20_abi, get_token_abi } from '@/utils';
+import { Address } from 'viem';
+import { Abis } from '@/utils';
 import { CONTRACT_ADDRESS, TOKEN_LIST, WCRO, VVS2Router, fee, } from '../config';
 import { CONTRACT_ABI, VVS2_ABI } from '@/utils';
 import { getBalance } from 'wagmi/actions';
@@ -9,10 +9,7 @@ import { parseEther } from 'viem'
 import { waitForTransactionReceipt } from 'wagmi/actions';
 import { toast } from 'react-toastify';
 import { Config } from "wagmi"
-import { ContractAbi } from 'web3';
-import { ChainId } from '@/type';
-import { BASE_ROUTER_V2, BASE_RPC_ENDPOINT, BNB_BRIDGE_CONTRACT, BNB_ROUTER_V2, BSC_RPC_ENDPOINT, ETH_RPC_ENDPOINT, ETHER_ROUTER_V2, routers, RPCs, TokenAddress, USDCAddress } from '@/constants';
-import { ethers } from 'ethers'
+import { BASE_ROUTER_V2, BASE_RPC_ENDPOINT, BNB_BRIDGE_CONTRACT, BNB_ROUTER_V2, BSC_RPC_ENDPOINT, ETH_RPC_ENDPOINT, ETHER_ROUTER_V2, BNB_USDCAddress, BNB_ChainId, BASE_ChainId, ETHEREUM_ChainId, ETHEREUM_BRIDGE_CONTRACT, BASE_BRIDGE_CONTRACT } from '@/constants';
 
 export interface IVolume {
   user: Address;
@@ -391,14 +388,21 @@ export function getRouterAddress(chainId: Number) {
 }
 
 
-export const approveAndBridge = async (tokenAddress: string, amount: any, receiver: Address, chainId: number) => {
+export const approveAndBridge = async (tokenAddress: string, amount: any, receiver: Address, sendChainId: number, destinationChainId: number) => {
 
   try {
     console.log("tokenAddress ==> ", tokenAddress)
     console.log("reciever ==> ", receiver)
     console.log("amount ==> ", amount)
-    console.log("chianId ==> ", chainId)
-
+    console.log("chianId ==> ", sendChainId)
+    let BridgeContractAddress
+    if (sendChainId == BNB_ChainId)
+      BridgeContractAddress = BNB_BRIDGE_CONTRACT
+    else if (sendChainId == BASE_ChainId) {
+      BridgeContractAddress = BASE_BRIDGE_CONTRACT
+    }
+    else if (sendChainId == ETHEREUM_ChainId)
+      BridgeContractAddress = ETHEREUM_BRIDGE_CONTRACT
     await writeContract(config, {
       abi: [{
         "constant": false,
@@ -465,7 +469,7 @@ export const approveAndBridge = async (tokenAddress: string, amount: any, receiv
         "type": "function"
       }],
       functionName: "approve",
-      address: USDCAddress as Address,
+      address: BNB_USDCAddress as Address,
       args: [BNB_BRIDGE_CONTRACT, amount]
     }).then(async (hash) => {
       console.log("Approve Tx:", hash);
@@ -512,7 +516,7 @@ export const approveAndBridge = async (tokenAddress: string, amount: any, receiv
       }],
       functionName: "bridge",
       address: BNB_BRIDGE_CONTRACT as Address,
-      args: [tokenAddress as Address, receiver, amount, BigInt(97)]
+      args: [tokenAddress as Address, receiver, amount, BigInt(Number(destinationChainId))]
     }).then(async (hash) => {
       console.log("Bridge Tx:", hash);
       toast.warning('Please wait');

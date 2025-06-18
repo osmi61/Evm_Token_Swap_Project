@@ -14,8 +14,11 @@ import { useAppContext } from "@/context/AppContext"
 
 export default function Page() {
   const [baseChain, setBaseChain] = useState(0);
+  console.log("🚀 ~ Page ~ baseChain:", baseChain)
   const [quoteChain, setQuoteChain] = useState(1);
+  console.log("🚀 ~ Page ~ quoteChain:", quoteChain)
   const [baseAmount, setBaseAmount] = useState(0);
+  console.log("🚀 ~ Page ~ baseAmount:", baseAmount)
   const [quoteAmount, setQuoteAmount] = useState(0);
   const [isSwapping, setIsSwapping] = useState(false);
   const { address } = useAccount();
@@ -51,7 +54,7 @@ export default function Page() {
     }
     if (baseChain === quoteChain) return;
     load();
-  }, [config, baseChain, quoteChain, baseAmount, changeQuote, setIsQuateLoading]);
+  }, [config, baseChain, quoteChain, baseAmount]);
 
   const exchangeChain = () => {
     const base = baseChain;
@@ -95,7 +98,7 @@ export default function Page() {
           <SwapSide className="mt-5" disabled setChain={setQuoteChain} chain={quoteChain} opChain={baseChain} amount={quoteAmount} setAmount={setQuoteAmount} />
         </div>
         <div className="mt-4" >
-          <ActionButton swap={swap} />
+          <ActionButton swap={swap} sender={baseChain} reciever={quoteChain} amount={baseAmount} />
         </div>
       </div>
     </div>

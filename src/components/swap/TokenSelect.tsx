@@ -50,7 +50,7 @@ export default function TokenSelect(props: any) {
         <div className="text-lg">
           {chain == null ? "Select Chain" : CHAIN_LIST[chain]}
         </div>
-        <ChevronDown className="ml-auto mt-1 text-blue-200" size={20} />
+        <ChevronDown className="ml-auto mt-1 text-blue-200" size={15} />
       </button>
       {showMenu && (
         <div className="absolute w-full top-[110%] left-0 max-h-[300px] bg-primary-gray-200/50 shadow shadow-blue-400 backdrop-blur rounded-lg p-2 z-50 overflow-auto">
